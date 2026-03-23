@@ -168,7 +168,7 @@
           c: "Leonardo da Vinci",
           d: "Giacomo Tachis"
         },
-        correct: ["a"]
+        correct: ["a", "d"]
       },
       {
         question: "What wine rose to the fame of the Bolgheri area?",
@@ -188,7 +188,7 @@
           c: "Sangiovese",
           d: "Montepulciano"
         },
-        correct: ["b", "a", "d"]
+        correct: ["a", "b"]
       }
     ];
 
@@ -282,7 +282,7 @@
       if (answered.every(Boolean)) {
         finishedEl.textContent =
           score === superTuscanQuiz.length
-            ? "Perfetto! You’re a true Super Tuscan rebel."
+            ? "wow! Remarkably! You’re a true Super Tuscan rebel."
             : "Quiz finished. Review the questions and try again for a perfect score.";
       }
     }
