@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Super Tuscan Quiz</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111;
+      color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+    .quiz-container {
+      background: #1b1b1b;
+      border-radius: 12px;
+      padding: 24px 28px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid #333;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.8rem;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    .question {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px 0;
+    }
+    .options li {
+      margin-bottom: 8px;
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .options input {
+      cursor: pointer;
+    }
+    .options label:hover {
+      background: #252525;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button {
+      background: #b22222;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    button:hover {
+      background: #d12b2b;
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      background: #444;
+      cursor: default;
+      transform: none;
+    }
+    .status {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      min-height: 1.2em;
+    }
+    .score {
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .finished {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #333;
+      font-size: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #333;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="badge">Super Tuscan Quiz</div>
+    <h1>How Well Do You Know Super Tuscans?</h1>
+    <div id="quiz">
+      <div id="question" class="question"></div>
+      <ul id="options" class="options"></ul>
+      <div class="btn-row">
+        <button id="prevBtn">Previous</button>
+        <button id="checkBtn">Check</button>
+        <button id="nextBtn">Next</button>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="score" id="score"></div>
+      <div class="finished" id="finished"></div>
+    </div>
+  </div>
+
+  <script>
+    const superTuscanQuiz = [
+      {
+        question: "What is Super Tuscan wine regulation?",
+        options: {
+          a: "DOC",
+          b: "DOCG",
+          c: "Toscana IGT",
+          d: "Produced exclusively in North Italy"
+        },
+        correct: ["c"]
+      },
+      {
+        question: "Who likes to learn Super Tuscan wines about?",
+        options: {
+          a: "cat Thomas",
+          b: "Mariana",
+          c: "Svitlana",
+          d: "Linda"
+        },
+        correct: ["a"]
+      },
+      {
+        question: "What wine is produced in Tenuta San Guido?",
+        options: {
+          a: "Masseto",
+          b: "Sassicaia",
+          c: "Tignanello",
+          d: "Guidalberto"
+        },
+        correct: ["b", "d"]
+      },
+      {
+        question: "Who is the father who created Super Tuscan wine?",
+        options: {
+          a: "Marchese Mario Incisa della Rocchetta",
+          b: "Marchese Piero Antinori",
+          c: "Leonardo da Vinci",
+          d: "Giacomo Tachis"
+        },
+        correct: ["a"]
+      },
+      {
+        question: "What wine rose to the fame of the Bolgheri area?",
+        options: {
+          a: "Masseto",
+          b: "Sassicaia",
+          c: "Tignanello",
+          d: "Ornellaia"
+        },
+        correct: ["b", "d", "a"]
+      },
+      {
+        question: "What are non-Italian grapes?",
+        options: {
+          a: "Syrah",
+          b: "Cabernet Sauvignon",
+          c: "Sangiovese",
+          d: "Montepulciano"
+        },
+        correct: ["b", "a", "d"]
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    const answered = new Array(superTuscanQuiz.length).fill(false);
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const statusEl = document.getElementById("status");
+    const scoreEl = document.getElementById("score");
+    const finishedEl = document.getElementById("finished");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const checkBtn = document.getElementById("checkBtn");
+
+    function renderQuestion() {
+      const q = superTuscanQuiz[currentIndex];
+      questionEl.textContent = `${currentIndex + 1}. ${q.question}`;
+      optionsEl.innerHTML = "";
+      statusEl.textContent = "";
+      finishedEl.textContent = "";
+
+      for (const key of Object.keys(q.options)) {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.name = "option";
+        input.value = key;
+        label.appendChild(input);
+        const text = document.createTextNode(`${key.toUpperCase()}: ${q.options[key]}`);
+        label.appendChild(text);
+        li.appendChild(label);
+        optionsEl.appendChild(li);
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === superTuscanQuiz.length - 1;
+      checkBtn.disabled = answered[currentIndex];
+      updateScore();
+    }
+
+    function getSelectedOptions() {
+      const inputs = optionsEl.querySelectorAll("input[name='option']");
+      const selected = [];
+      inputs.forEach((input) => {
+        if (input.checked) selected.push(input.value);
+      });
+      return selected;
+    }
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      const sortedA = [...a].sort();
+      const sortedB = [...b].sort();
+      return sortedA.every((val, idx) => val === sortedB[idx]);
+    }
+
+    function checkAnswer() {
+      const q = superTuscanQuiz[currentIndex];
+      const selected = getSelectedOptions();
+      if (selected.length === 0) {
+        statusEl.textContent = "Select at least one option.";
+        return;
+      }
+
+      if (arraysEqual(selected, q.correct)) {
+        statusEl.textContent = "Correct! 🍷";
+        if (!answered[currentIndex]) {
+          score++;
+          answered[currentIndex] = true;
+        }
+      } else {
+        statusEl.textContent = `Not quite. Correct answer(s): ${q.correct
+          .map((k) => k.toUpperCase())
+          .join(", ")}`;
+        answered[currentIndex] = true;
+      }
+
+      checkBtn.disabled = true;
+      updateScore();
+      checkFinished();
+    }
+
+    function updateScore() {
+      scoreEl.textContent = `Score: ${score} / ${superTuscanQuiz.length}`;
+    }
+
+    function checkFinished() {
+      if (answered.every(Boolean)) {
+        finishedEl.textContent =
+          score === superTuscanQuiz.length
+            ? "Perfetto! You’re a true Super Tuscan rebel."
+            : "Quiz finished. Review the questions and try again for a perfect score.";
+      }
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < superTuscanQuiz.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    checkBtn.addEventListener("click", checkAnswer);
+
+    // Initial render
+    renderQuestion();
+  </script>
+</body>
+</html>
